@@ -1,0 +1,6 @@
+{
+  "name": "EverBreeze Comfort",
+  "description": "All-in-one condominium building maintenance, fan-coil HVAC repair, drain pan restoration, plumbing, electrical, and 24/7 emergency property solutions across the Greater Toronto Area.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

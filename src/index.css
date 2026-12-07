@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Public Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-ebc-navy: #092248;
+  --color-ebc-navy-deep: #061733;
+  --color-ebc-teal: #009C98;
+  --color-ebc-teal-dark: #007A77;
+  --color-ebc-canvas: #F8FAFB;
+  --color-ebc-surface: #FFFFFF;
+  --color-ebc-surface-alt: #EFF3F6;
+  --color-ebc-border: #DCE3EA;
+  --color-ebc-ink: #0B192C;
+  --color-ebc-muted: #4C5D73;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    color: var(--color-ebc-ink);
+    background-color: var(--color-ebc-canvas);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .scroll-reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 650ms ease, transform 650ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .scroll-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .hero-image-drift {
+    animation: hero-image-drift 22s ease-in-out infinite alternate;
+  }
+
+  @keyframes hero-image-drift {
+    from { transform: scale(1.02) translate3d(0, 0, 0); }
+    to { transform: scale(1.08) translate3d(-0.5%, 0.5%, 0); }
+  }
+
+  .image-hover-zoom {
+    transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .service-detail-change {
+    animation: service-detail-enter 280ms ease-out both;
+  }
+
+  @keyframes service-detail-enter {
+    from { opacity: 0.72; transform: translateY(7px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .group:hover .image-hover-zoom {
+    transform: scale(1.045);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .scroll-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .hero-image-drift {
+    animation: none !important;
+  }
+  .service-detail-change {
+    animation: none !important;
+  }
+}
