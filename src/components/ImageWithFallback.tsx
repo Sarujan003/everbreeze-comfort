@@ -35,7 +35,7 @@ export function ImageWithFallback({
       alt={alt}
       referrerPolicy="no-referrer"
       onError={() => setHasError(true)}
-      className={className}
+      className={`${className} image-motion`}
     />
   );
 }

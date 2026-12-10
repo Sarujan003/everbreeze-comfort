@@ -5,6 +5,7 @@ interface HeaderProps {
   onRequestService: () => void;
   currentPath: string;
   onNavigate: (path: string) => void;
+  onSignOut?: () => void;
 }
 
 const NAV_LINKS = [
@@ -16,7 +17,7 @@ const NAV_LINKS = [
   { label: 'Contact', href: '/contact' },
 ];
 
-export function Header({ onRequestService, currentPath, onNavigate }: HeaderProps) {
+export function Header({ onRequestService, currentPath, onNavigate, onSignOut }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
@@ -90,7 +91,7 @@ export function Header({ onRequestService, currentPath, onNavigate }: HeaderProp
               href={link.href}
               aria-current={currentPath === link.href ? 'page' : undefined}
               onClick={(event) => { event.preventDefault(); setMobileOpen(false); onNavigate(link.href); }}
-              className="block px-3 py-2.5 text-sm font-medium text-[#092248] hover:bg-[#EFF3F6] rounded-md"
+              className={`block rounded-md border-l-4 px-3 py-2.5 text-sm font-medium transition-colors ${currentPath === link.href ? 'border-[#009C98] bg-[#EFF3F6] text-[#007A77]' : 'border-transparent text-[#092248] hover:bg-[#EFF3F6]'}`}
             >
               {link.label}
             </a>
@@ -110,3 +111,4 @@ export function Header({ onRequestService, currentPath, onNavigate }: HeaderProp
     </header>
   );
 }
+

@@ -160,7 +160,7 @@ export function MaintenanceEstimator({ onApplyEstimateToQuote }: MaintenanceEsti
           </div>
 
           {/* Right: Live Operational Output Summary */}
-          <div className="lg:col-span-5 bg-white text-[#0B192C] rounded-lg p-6 sm:p-7 border border-[#DCE3EA]">
+          <div key={`${activeBuilding.id}-${suiteCount}-${selectedTrades.join('-')}`} aria-live="polite" className="estimator-summary-change lg:col-span-5 bg-white text-[#0B192C] rounded-lg p-6 sm:p-7 border border-[#DCE3EA]">
             <div className="text-xs font-semibold text-[#007A77] tracking-wide">
               Recommended Program Summary
             </div>

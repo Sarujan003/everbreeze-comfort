@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { CheckCircle2, Clock, Mail, MapPin, PhoneCall } from 'lucide-react';
 import { COMPANY_INFO, SERVICES } from '../data/siteContent';
+import { supabase } from '../lib/supabase';
 
 interface ContactSectionProps {
   preselectedService: string;
@@ -17,6 +18,7 @@ export function ContactSection({ preselectedService, prefilledNotes }: ContactSe
   const [details, setDetails] = useState(prefilledNotes || '');
   const [errorMsg, setErrorMsg] = useState('');
   const [ticketId, setTicketId] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     if (preselectedService) {
@@ -30,7 +32,7 @@ export function ContactSection({ preselectedService, prefilledNotes }: ContactSe
     }
   }, [prefilledNotes]);
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
 
@@ -51,8 +53,18 @@ export function ContactSection({ preselectedService, prefilledNotes }: ContactSe
       return;
     }
 
-    const generatedTicket = `EBC-${Math.floor(100000 + Math.random() * 900000)}`;
-    setTicketId(generatedTicket);
+    if (!supabase) {
+      setErrorMsg('Quote request submission is not configured yet. Please contact us by phone or email.');
+      return;
+    }
+    setSubmitting(true);
+    const { data, error } = await supabase.functions.invoke('send-quote-request', {
+      body: { name: name.trim(), organization: organization.trim() || null, email: email.trim(),
+        phone: phone.trim(), service, urgency, details: details.trim() || null },
+    });
+    setSubmitting(false);
+    if (error) { setErrorMsg('We could not submit your request. Please try again or call us directly.'); return; }
+    setTicketId(data.reference as string);
   };
 
   const resetForm = () => {
@@ -67,41 +79,42 @@ export function ContactSection({ preselectedService, prefilledNotes }: ContactSe
   };
 
   return (
-    <section id="contact" className="py-16 lg:py-20 bg-[#F8FAFB]">
+    <section id="contact" className="bg-[#F8FAFB] py-16 lg:py-20">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Left Column: Direct Dispatch, Office Hours & Location */}
-          <div className="lg:col-span-5 space-y-6">
+          <div className="space-y-6 lg:col-span-5 lg:pt-2">
             <div>
-              <p className="text-xs font-semibold text-[#007A77] tracking-wide mb-2">
+              <p className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#007A77]">
+                <span className="h-1.5 w-5 -skew-x-12 bg-[#009C98]" />
                 Contact &amp; 24/7 Emergency Dispatch
               </p>
-              <h2 className="font-display text-[clamp(1.75rem,3vw,2.35rem)] font-bold tracking-tight text-[#092248] [text-wrap:balance]">
+              <h2 className="font-editorial text-[clamp(2.5rem,4vw,3.6rem)] font-extrabold leading-[0.94] tracking-tight text-[#092248] [text-wrap:balance]">
                 Request an Upfront Quote or Immediate Service
               </h2>
-              <p className="mt-3 text-[15px] leading-[1.65] text-[#4C5D73]">
+              <p className="mt-4 max-w-xl text-lg leading-[1.35] text-[#4C5D73]">
                 Speak directly with our Toronto operations desk for condominium maintenance
                 proposals, in-suite fan-coil repairs, or urgent 24/7 dispatch.
               </p>
             </div>
 
-            <div className="bg-white border border-[#DCE3EA] rounded-lg divide-y divide-[#DCE3EA]">
-              <div className="p-5 flex items-start gap-3.5">
-                <PhoneCall className="w-5 h-5 text-[#007A77] shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="divide-y divide-[#DCE3EA] border border-[#092248] border-l-[6px] border-l-[#009C98] bg-white [clip-path:polygon(3%_0,100%_0,100%_100%,0_100%)]">
+              <div className="flex items-start gap-3.5 p-5 sm:p-6">
+                <PhoneCall className="mt-0.5 h-5 w-5 shrink-0 text-[#007A77]" aria-hidden="true" />
                 <div>
                   <div className="text-xs font-medium text-[#4C5D73]">
                     Phone &amp; 24/7 Emergency Dispatch
                   </div>
                   <a
                     href={COMPANY_INFO.phoneHref}
-                    className="font-display text-lg font-bold text-[#092248] hover:text-[#007A77] transition-colors tabular-nums"
+                    className="font-editorial text-2xl font-bold text-[#092248] transition-colors hover:text-[#007A77] tabular-nums"
                   >
                     {COMPANY_INFO.phone}
                   </a>
                 </div>
               </div>
 
-              <div className="p-5 flex items-start gap-3.5">
+              <div className="flex items-start gap-3.5 p-5 sm:p-6">
                 <Mail className="w-5 h-5 text-[#007A77] shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
                   <div className="text-xs font-medium text-[#4C5D73]">Email Proposals Desk</div>
@@ -114,7 +127,7 @@ export function ContactSection({ preselectedService, prefilledNotes }: ContactSe
                 </div>
               </div>
 
-              <div className="p-5 flex items-start gap-3.5">
+              <div className="flex items-start gap-3.5 p-5 sm:p-6">
                 <MapPin className="w-5 h-5 text-[#007A77] shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
                   <div className="text-xs font-medium text-[#4C5D73]">Toronto Office</div>
@@ -122,7 +135,7 @@ export function ContactSection({ preselectedService, prefilledNotes }: ContactSe
                 </div>
               </div>
 
-              <div className="p-5 flex items-start gap-3.5">
+              <div className="flex items-start gap-3.5 p-5 sm:p-6">
                 <Clock className="w-5 h-5 text-[#007A77] shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="w-full">
                   <div className="text-xs font-medium text-[#4C5D73] mb-2">Working Hours</div>
@@ -140,14 +153,14 @@ export function ContactSection({ preselectedService, prefilledNotes }: ContactSe
           </div>
 
           {/* Right Column: Validated Lead Capture & Service Request Form */}
-          <div className="lg:col-span-7 bg-white border border-[#DCE3EA] rounded-lg p-6 sm:p-8">
+          <div className="border border-[#092248] border-t-4 border-t-[#009C98] bg-white p-5 shadow-sm sm:p-8 lg:col-span-7 lg:p-9 [clip-path:polygon(2%_0,100%_0,100%_96%,98%_100%,0_100%,0_8%)]">
             {ticketId ? (
               <div className="py-6">
                 <div className="inline-flex items-center gap-2 text-sm font-semibold text-[#007A77]">
                   <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
                   <span>Service Request Logged</span>
                 </div>
-                <h3 className="mt-2 font-display text-2xl font-bold text-[#092248]">
+                <h3 className="mt-2 font-editorial text-3xl font-bold text-[#092248]">
                   Reference #{ticketId}
                 </h3>
                 <p className="mt-2 text-sm text-[#4C5D73] leading-relaxed">
@@ -182,7 +195,7 @@ export function ContactSection({ preselectedService, prefilledNotes }: ContactSe
             ) : (
               <form onSubmit={handleSubmit} noValidate className="space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#DCE3EA]">
-                  <h3 className="font-display text-xl font-bold text-[#092248]">
+                  <h3 className="font-editorial text-2xl font-bold text-[#092248]">
                     Service &amp; Quote Request Form
                   </h3>
                   <span className="text-xs text-[#4C5D73]">Upfront written estimate</span>
@@ -348,9 +361,10 @@ export function ContactSection({ preselectedService, prefilledNotes }: ContactSe
                   </p>
                   <button
                     type="submit"
+                    disabled={submitting}
                     className="px-6 py-3.5 text-sm font-semibold text-white bg-[#007A77] hover:bg-[#092248] rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#092248]"
                   >
-                    Submit Service Request
+                    {submitting ? 'Submitting…' : 'Submit Service Request'}
                   </button>
                 </div>
               </form>

@@ -8,9 +8,11 @@ import { AboutAndCareersSection } from './components/AboutAndCareersSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { ScrollReveal } from './components/ScrollReveal';
+import { ScrollUtilities } from './components/ScrollUtilities';
 import { SERVICES } from './data/siteContent';
+import { AdminQuotesPage } from './components/AdminQuotesPage';
 
-const PAGE_PATHS = ['/','/services','/estimator','/why-us','/about','/contact'];
+const PAGE_PATHS = ['/','/services','/estimator','/why-us','/about','/contact','/admin','/admin/quotes','/admin/settings'];
 
 function currentPath() {
   return window.location.pathname.replace(/\/$/, '') || '/';
@@ -45,7 +47,7 @@ export default function App() {
   };
 
   useEffect(() => {
-    document.title = `${({ '/':'Home', '/services':'Services', '/estimator':'Scope Estimator', '/why-us':'Why Choose Us', '/about':'About & Careers', '/contact':'Contact' } as Record<string,string>)[path] || 'Home'} | EverBreeze Comfort`;
+    document.title = `${({ '/':'Home', '/services':'Services', '/estimator':'Scope Estimator', '/why-us':'Why Choose Us', '/about':'About & Careers', '/contact':'Contact', '/admin':'Admin Overview', '/admin/quotes':'Quote Requests', '/admin/settings':'Email Settings' } as Record<string,string>)[path] || 'Home'} | EverBreeze Comfort`;
   }, [path]);
 
   const openContact = (service?: string, notes?: string) => {
@@ -55,7 +57,10 @@ export default function App() {
     navigate(`/contact${query.size ? `?${query.toString()}` : ''}`);
   };
 
-  const page = path === '/services'
+  const isAdmin = path === '/admin' || path === '/admin/quotes' || path === '/admin/settings';
+  const page = isAdmin
+    ? <AdminQuotesPage page={path === '/admin/quotes' ? 'requests' : path === '/admin/settings' ? 'settings' : 'overview'} onNavigate={(to) => navigate(to)} />
+    : path === '/services'
     ? <ServicesSection onSelectServiceForQuote={(service) => openContact(service)} />
     : path === '/estimator'
       ? <MaintenanceEstimator onApplyEstimateToQuote={(notes, service) => openContact(service, notes)} />
@@ -71,15 +76,16 @@ export default function App() {
                   preselectedService={selectedService}
                   prefilledNotes={quoteNotes}
                 />;
-  const pageContent = path === '/'
+  const pageContent = path === '/' || isAdmin
     ? page
     : <ScrollReveal key={path}>{page}</ScrollReveal>;
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFB] text-[#0B192C]">
-      <Header onRequestService={() => openContact()} currentPath={path} onNavigate={navigate} />
+      {!isAdmin && <Header onRequestService={() => openContact()} currentPath={path} onNavigate={navigate} />}
+      <ScrollUtilities />
       <main className="flex-1">{pageContent}</main>
-      <Footer />
+      {!isAdmin && <Footer />}
     </div>
   );
 }

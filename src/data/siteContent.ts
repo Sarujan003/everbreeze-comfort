@@ -42,8 +42,8 @@ export const COMPANY_INFO = {
   shortName: 'EBC',
   domain: 'everbreezecomfort.ca',
   email: 'info@everbreezecomfort.ca',
-  phone: '(416) 840-2910',
-  phoneHref: 'tel:+14168402910',
+  phone: '+1 (416) 550-6615',
+  phoneHref: 'tel:+14165506615',
   address: '1200 Markham Road, Suite 210, Toronto, ON M1H 3C3',
   hours: [
     { day: 'Monday – Friday', time: '8:00 AM – 6:00 PM' },
